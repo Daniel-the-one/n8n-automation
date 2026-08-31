@@ -13,8 +13,13 @@ USER root
 COPY --from=apk-source /sbin/apk /sbin/apk
 COPY --from=apk-source /usr/lib/libapk.so* /usr/lib/
 
-# ffmpeg est requis par le workflow TikTok pour assembler image + audio en vidéo
-RUN apk add --no-cache ffmpeg
+# ffmpeg est requis par le workflow TikTok pour assembler image + audio en vidéo.
+# Le CDN Alpine renvoie parfois des 502 transitoires : on retente jusqu'à succès.
+RUN for i in 1 2 3 4 5 6; do \
+      apk add --no-cache ffmpeg && break; \
+      echo "apk add ffmpeg a échoué (tentative $i), retry dans 8s..."; \
+      sleep 8; \
+    done
 
 # Retour à l'utilisateur non-root standard de l'image n8n (sécurité)
 USER node
