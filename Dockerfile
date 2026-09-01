@@ -5,7 +5,9 @@
 
 FROM alpine:latest AS apk-source
 
-FROM docker.io/n8nio/n8n:latest
+# Pin : version 2.36.5 = celle qui tournait en prod le 22/08 avant la dérive
+# de n8n:latest (le tag flottant a cassé la connexion DB vers Supabase).
+FROM docker.io/n8nio/n8n:2.36.5
 
 USER root
 
